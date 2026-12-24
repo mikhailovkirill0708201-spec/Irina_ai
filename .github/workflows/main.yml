@@ -1,0 +1,46 @@
+name: Build Irina AI APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup NDK and CMake
+        run: |
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;26.1.10909125" "cmake;3.22.1"
+
+      - name: Clone llama.cpp Android example
+        run: |
+          HOST="https://github.com"
+          PATH_REPO="/ggml-org/llama.cpp"
+          git clone --depth 1 "${HOST}${PATH_REPO}" src_llama
+          cp -r src_llama/examples/llama.android/* .
+          mv src_llama app/src/main/cpp/llama.cpp
+
+      - name: Customize App Name to Irina AI
+        run: |
+          sed -i 's/llama.android/Irina AI/g' app/src/main/res/values/strings.xml
+
+      - name: Build Debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Irina AI APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Irina-AI-App
+          path: app/build/outputs/apk/debug/*.apk
