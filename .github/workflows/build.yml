@@ -28,8 +28,8 @@ jobs:
           PATH_REPO="/ggml-org/llama.cpp"
           git clone --depth 1 "${HOST}${PATH_REPO}" src_llama
           cp -r src_llama/examples/llama.android/* .
-          CPP_DIR=$(find . -type d -name "cpp" | head -n 1)
-          mv src_llama "${CPP_DIR}/llama.cpp"
+          rm -rf lib/src/main/cpp/llama.cpp
+          mv src_llama lib/src/main/cpp/llama.cpp
 
       - name: Customize App Name to Irina AI
         run: |
